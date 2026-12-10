@@ -14,7 +14,10 @@
     "build:h5": "taro build --type h5",
     "dev": "npm run build -- --watch",
     "dev:h5": "npm run build:h5 -- --watch",
-    "upload": "qdmp build && qdmp upload"
+    "build:release": "cross-env TARO_APP_ENABLE_DEVTOOLS=0 qdmp build && qdmp-devtools verify-build dist --emp --normal",
+    "prepare:devtools": "qdmp-devtools upload --prepare-only",
+    "upload": "npm run build:release && qdmp upload",
+    "upload:devtools": "npm run prepare:devtools && qdmp upload"
   },
   "browserslist": [
     "last 3 versions",
@@ -38,6 +41,7 @@
     "@tarojs/runtime": "4.2.0",
     "@tarojs/shared": "4.2.0",
     "@tarojs/taro": "4.2.0",
+    "qdmp-devtools": "0.5.3",
     "taro-plugin-qd": "^1.0.2",
     "vue": "^3.4.0"
   },
@@ -53,6 +57,7 @@
     "@vitejs/plugin-vue": "^5.0.4",
     "@vitejs/plugin-vue-jsx": "^3.1.0",
     "babel-preset-taro": "4.2.0",
+    "cross-env": "7.0.3",
     "eslint": "^8.57.0",
     "eslint-config-taro": "4.2.0",
     "eslint-plugin-vue": "^9.17.0",
