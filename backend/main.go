@@ -38,6 +38,9 @@ type runtimeConfig struct {
 	Variables   map[string]json.RawMessage `json:"variables,omitempty"`
 }
 
+const appSecretEnvironment = "QDMP_APP_SECRET"
+const appSecretReference = "${" + appSecretEnvironment + "}"
+
 // The release packager replaces this marker in a private copy of main.go.
 // Keep the source checkout free of embedded credentials.
 var embeddedProductionConfig string
@@ -48,7 +51,11 @@ var appIDPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{4,63}$`)
 
 func parseConfig(data []byte) (runtimeConfig, error) {
 	var cfg runtimeConfig
-	if json.Unmarshal(data, &cfg) != nil {
+	input := struct {
+		*runtimeConfig
+		MongoDB json.RawMessage `json:"mongodb"`
+	}{runtimeConfig: &cfg}
+	if json.Unmarshal(data, &input) != nil {
 		return cfg, errors.New("backend configuration is not valid JSON")
 	}
 	cfg.AppID = strings.TrimSpace(cfg.AppID)
@@ -78,14 +85,43 @@ func parseConfig(data []byte) (runtimeConfig, error) {
 			return cfg, errors.New("backend variables require finite numbers and safe integers; encode large IDs as strings")
 		}
 	}
+	configuredSecret := strings.TrimSpace(cfg.AppSecret)
+	switch {
+	case cfg.AppSecret == appSecretReference:
+		cfg.AppSecret = os.Getenv(appSecretEnvironment)
+		if cfg.AppSecret == appSecretReference {
+			cfg.AppSecret = ""
+		}
+	case configuredSecret == appSecretEnvironment || (strings.HasPrefix(configuredSecret, "${") && strings.HasSuffix(configuredSecret, "}")):
+		return cfg, errors.New("appSecret environment reference must be " + appSecretReference)
+	}
 	if strings.TrimSpace(cfg.AppSecret) == "" {
 		cfg.AppSecret = ""
 	} else if strings.EqualFold(strings.ReplaceAll(cfg.AppSecret, "-", "_"), "YOUR_APP_SECRET") {
 		return cfg, errors.New("backend appSecret still contains an example value")
 	}
-	if cfg.MongoDB != nil {
+	if raw := input.MongoDB; len(raw) != 0 && string(raw) != "null" {
 		var mongoFields map[string]json.RawMessage
-		if json.Unmarshal(fields["mongodb"], &mongoFields) != nil {
+		if json.Unmarshal(raw, &mongoFields) != nil {
+			return cfg, errors.New("MongoDB configuration must be an object")
+		}
+		if scoped, exists := mongoFields["environments"]; exists {
+			var environments map[string]json.RawMessage
+			if json.Unmarshal(scoped, &environments) != nil || environments == nil {
+				return cfg, errors.New("MongoDB environments must be an object")
+			}
+			if production, exists := environments["production"]; exists {
+				if string(production) == "null" {
+					return cfg, nil
+				}
+				raw = production
+				mongoFields = nil
+				if json.Unmarshal(raw, &mongoFields) != nil {
+					return cfg, errors.New("Production MongoDB configuration must be an object")
+				}
+			}
+		}
+		if json.Unmarshal(raw, &cfg.MongoDB) != nil || cfg.MongoDB == nil {
 			return cfg, errors.New("MongoDB configuration must be an object")
 		}
 		for _, key := range []string{"uri", "database"} {

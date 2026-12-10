@@ -359,6 +359,8 @@ func TestProductionConfig(t *testing.T) {
 		`{"appId":"test-app","runtime":"go","environment":null}`,
 		`{"appId":"test-app","runtime":"go","mongodb":{"uri":null,"database":null}}`,
 		`{"appId":"test-app","runtime":"go","appSecret":"YOUR_APP_SECRET"}`,
+		`{"appId":"test-app","runtime":"go","appSecret":"${OTHER_APP_SECRET}"}`,
+		`{"appId":"test-app","runtime":"go","appSecret":"QDMP_APP_SECRET"}`,
 		`{"appId":"test-app","runtime":"go","mongodb":{"uri":"","database":"test-app"}}`,
 		`{"appId":"test-app","runtime":"go","mongodb":{"uri":"mongodb://host:27017","database":""}}`,
 		`{"appId":"test-app","runtime":"go","mongodb":{"uri":"mongodb://user:private-password@private-host","database":"other-app"}}`,
@@ -417,6 +419,43 @@ func TestConfigSources(t *testing.T) {
 	t.Chdir(backend)
 	if cfg, err := loadConfig(); err != nil || cfg.AppID != "file-app" {
 		t.Fatalf("default parent configuration path was not read: %v", err)
+	}
+}
+
+func TestRuntimeConfigResolvesEnvironmentForLogin(t *testing.T) {
+	const config = `{"appId":"test-app","runtime":"go","appSecret":"${QDMP_APP_SECRET}","mongodb":{"environments":{"development":{"uri":"mongodb://dev-host:27017","database":"test-app"},"production":{"uri":"mongodb://prod-host:27017","database":"test-app"}}}}`
+	const injected = `synthetic-secret-with-"quote`
+	t.Setenv("QDMP_APP_SECRET", injected)
+	path := filepath.Join(t.TempDir(), "qdmp-config.json")
+	if err := os.WriteFile(path, []byte(config), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("QDMP_CONFIG", path)
+	cfg, err := loadConfig()
+	if err != nil || cfg.AppSecret != injected || cfg.MongoDB == nil || cfg.MongoDB.URI != "mongodb://prod-host:27017" {
+		t.Fatalf("expected the injected credential and production MongoDB: %v", err)
+	}
+	var exchangeCalled bool
+	client := authClientFunc(func(request *http.Request) (*http.Response, error) {
+		exchangeCalled = true
+		var payload map[string]string
+		if json.NewDecoder(request.Body).Decode(&payload) != nil || payload["appId"] != "test-app" ||
+			payload["appSecret"] != injected || payload["grantType"] != "AUTHORIZATION_CODE" || payload["code"] != "fixture-code" {
+			t.Fatal("upstream did not receive the expected server credentials and authorization code")
+		}
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(
+			`{"code":0,"data":{"accessToken":"fixture-access","refreshToken":"fixture-refresh","expiresAt":1700000000,"openId":"fixture-user"}}`))}, nil
+	})
+	response := httptest.NewRecorder()
+	applicationRoutes(cfg, nil, client, "https://example.invalid/auth/v1").ServeHTTP(response,
+		httptest.NewRequest(http.MethodPost, "/auth/v1/token", strings.NewReader(`{"code":"fixture-code"}`)))
+	if !exchangeCalled || response.Code != http.StatusOK {
+		t.Fatal("login exchange with a runtime-injected credential did not succeed")
+	}
+
+	t.Setenv("QDMP_APP_SECRET", "")
+	if cfg, err = loadConfig(); err != nil || cfg.AppSecret != "" {
+		t.Fatal("an unavailable environment variable must not be forwarded as a credential")
 	}
 }
 

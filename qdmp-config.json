@@ -1,9 +1,14 @@
 {
   "appId": "",
-  "appSecret": "",
+  "appSecret": "${QDMP_APP_SECRET}",
   "runtime": "go",
   "environment": "production",
   "loader": "EMP",
-  "mongodb": { "uri": "", "database": "" },
+  "mongodb": {
+    "environments": {
+      "development": { "uri": "", "database": "" },
+      "production": { "uri": "", "database": "" }
+    }
+  },
   "variables": {}
 }
