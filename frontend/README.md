@@ -68,16 +68,16 @@ pnpm build
 # H5
 pnpm build:h5
 
-# 普通上传（默认关闭 Devtool），增加 --experience 可同时设为体验版
+# 普通上传（默认关闭 qConsole），增加 --experience 可同时设为体验版
 pnpm run upload
 
-# 明确需要携带 Devtool 时使用，同样支持 --experience
+# 明确需要携带 qConsole 时使用，同样支持 --experience
 pnpm run upload:devtools
 ```
 
-普通上传会重新构建，并在最终 EMP 产物通过 Devtool 排除检查后上传。即使刚构建过调试包，或终端里开启了调试开关，普通上传也会关闭它。`--experience` 只决定是否设置体验版。例如，`pnpm run upload --experience` 上传普通体验版，`pnpm run upload:devtools --experience` 上传带面板的体验版。
+普通上传会重新构建，并在最终 EMP 产物通过 qConsole 排除检查后上传。即使刚构建过调试包，或终端里开启了调试开关，普通上传也会关闭它。`--experience` 只决定是否设置体验版。例如，`pnpm run upload --experience` 上传普通体验版，`pnpm run upload:devtools --experience` 上传带面板的体验版。
 
-本地验证普通包运行 `pnpm run build:release`，验证调试包运行 `pnpm run prepare:devtools`。调试预检会检查页面注入和最终 EMP 产物。直接执行 `qdmp upload` 会复用磁盘上的产物，日常上传请使用上面的模板命令。[Devtool 使用说明](https://www.npmjs.com/package/qdmp-devtools)
+本地验证普通包运行 `pnpm run build:release`，验证调试包运行 `pnpm run prepare:devtools`。调试预检会检查页面注入和最终 EMP 产物。直接执行 `qdmp upload` 会复用磁盘上的产物，日常上传请使用上面的模板命令。模板内置 [qConsole（qdmp-console）](https://www.npmjs.com/package/qdmp-console)，版本由 `package.json` 和锁文件固定。
 
 ## API 封装
 

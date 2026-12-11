@@ -20,7 +20,7 @@ export default defineConfig(async (merge, { command, mode }) => {
     plugins: [
       "@tarojs/plugin-generator",
       "taro-plugin-qd",
-      ...(process.env.TARO_APP_ENABLE_DEVTOOLS === '1' ? ['qdmp-devtools/taro'] : [])
+      ...(process.env.TARO_APP_ENABLE_DEVTOOLS === '1' ? ['qdmp-console/taro'] : [])
     ],
     defineConstants: {
     },

@@ -53,9 +53,9 @@ importers:
       '@tarojs/taro':
         specifier: 4.2.0
         version: 4.2.0(@tarojs/components@4.2.0(@tarojs/helper@4.2.0)(postcss@8.5.15)(rollup@3.30.0)(vue@3.5.34(typescript@6.0.3))(webpack@5.107.1(@swc/core@1.3.96)(postcss@8.5.15)))(@tarojs/helper@4.2.0)(@tarojs/shared@4.2.0)(postcss@8.5.15)(rollup@3.30.0)(vue@3.5.34(typescript@6.0.3))(webpack@5.107.1(@swc/core@1.3.96)(postcss@8.5.15))
-      qdmp-devtools:
-        specifier: 0.5.3
-        version: 0.5.3(@tarojs/runtime@4.2.0)(@tarojs/taro@4.2.0(@tarojs/components@4.2.0(@tarojs/helper@4.2.0)(postcss@8.5.15)(rollup@3.30.0)(vue@3.5.34(typescript@6.0.3))(webpack@5.107.1(@swc/core@1.3.96)(postcss@8.5.15)))(@tarojs/helper@4.2.0)(@tarojs/shared@4.2.0)(postcss@8.5.15)(rollup@3.30.0)(vue@3.5.34(typescript@6.0.3))(webpack@5.107.1(@swc/core@1.3.96)(postcss@8.5.15)))(vue@3.5.34(typescript@6.0.3))
+      qdmp-console:
+        specifier: 0.5.12
+        version: 0.5.12(@tarojs/runtime@4.2.0)(@tarojs/taro@4.2.0(@tarojs/components@4.2.0(@tarojs/helper@4.2.0)(postcss@8.5.15)(rollup@3.30.0)(vue@3.5.34(typescript@6.0.3))(webpack@5.107.1(@swc/core@1.3.96)(postcss@8.5.15)))(@tarojs/helper@4.2.0)(@tarojs/shared@4.2.0)(postcss@8.5.15)(rollup@3.30.0)(vue@3.5.34(typescript@6.0.3))(webpack@5.107.1(@swc/core@1.3.96)(postcss@8.5.15)))(vue@3.5.34(typescript@6.0.3))
       taro-plugin-qd:
         specifier: ^1.0.2
         version: 1.0.2(@tarojs/service@4.2.0)(@tarojs/shared@4.2.0)
@@ -4325,8 +4325,8 @@ packages:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
 
-  qdmp-devtools@0.5.3:
-    resolution: {integrity: sha512-xgAo4nMWXaZA/6M7SjQIh+H1JWhZg+FH0tXHsUx4hRyI3sKi3zdi+psHWlg+bNkv5m9hTFNR6tTyJw3DacVYFA==}
+  qdmp-console@0.5.12:
+    resolution: {integrity: sha512-xS5fn5SmcrM+V7Cysb+9ppbBabxgz/ZGQCugcqsbd/eH6XVQ499H0gI/ots5i2p0O5rvSESJH7ODl7vlJxr1fQ==}
     engines: {node: '>=18'}
     hasBin: true
     peerDependencies:
@@ -9961,7 +9961,7 @@ snapshots:
 
   punycode@2.3.1: {}
 
-  qdmp-devtools@0.5.3(@tarojs/runtime@4.2.0)(@tarojs/taro@4.2.0(@tarojs/components@4.2.0(@tarojs/helper@4.2.0)(postcss@8.5.15)(rollup@3.30.0)(vue@3.5.34(typescript@6.0.3))(webpack@5.107.1(@swc/core@1.3.96)(postcss@8.5.15)))(@tarojs/helper@4.2.0)(@tarojs/shared@4.2.0)(postcss@8.5.15)(rollup@3.30.0)(vue@3.5.34(typescript@6.0.3))(webpack@5.107.1(@swc/core@1.3.96)(postcss@8.5.15)))(vue@3.5.34(typescript@6.0.3)):
+  qdmp-console@0.5.12(@tarojs/runtime@4.2.0)(@tarojs/taro@4.2.0(@tarojs/components@4.2.0(@tarojs/helper@4.2.0)(postcss@8.5.15)(rollup@3.30.0)(vue@3.5.34(typescript@6.0.3))(webpack@5.107.1(@swc/core@1.3.96)(postcss@8.5.15)))(@tarojs/helper@4.2.0)(@tarojs/shared@4.2.0)(postcss@8.5.15)(rollup@3.30.0)(vue@3.5.34(typescript@6.0.3))(webpack@5.107.1(@swc/core@1.3.96)(postcss@8.5.15)))(vue@3.5.34(typescript@6.0.3)):
     dependencies:
       '@babel/parser': 7.29.9
       '@vue/compiler-dom': 3.5.43
